@@ -211,7 +211,7 @@
     },
     "chat": {
       "paths": ["design/src/js/surface/chat/", "design/src/css/surface/chat/", "api/chat.py"],
-      "tests": ["tests/test_chat.py"],
+      "tests": ["tests/test_chat.py", "tests/test_js_chat_send.py"],
       "render": ["chat"]
     },
     "search": {

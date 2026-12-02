@@ -144,6 +144,7 @@ async function chatSend(question){
     ok = res.ok;
   } catch (e) {
     CHAT_ERR = t("chat.error.network");
+    CHAT_LOG.pop();                      /* a thrown fetch leaves no turn behind either, or the next send posts two user turns */
   }
 
   CHAT_BUSY = false;
