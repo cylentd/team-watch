@@ -18,6 +18,7 @@ in their own browser, where espn.com already keeps the same two values readable 
 """
 
 import base64
+import hashlib
 import json
 import os
 import re
@@ -118,7 +119,10 @@ def league_card(body, entry):
 
 
 def read_league(entry):
-    key = (entry["lid"], bool(entry.get("s2")))
+    # Keyed on the credentials themselves, hashed so no cookie sits in the dict: a visitor who sends
+    # some other s2 or swid must not be served the owner's cached body.
+    creds = hashlib.sha256(f"{entry.get('swid') or ''}\0{entry.get('s2') or ''}".encode()).hexdigest()
+    key = (entry["lid"], creds if (entry.get("s2") or entry.get("swid")) else "")
     hit = _memo.get(key)
     if hit and time.time() - hit[0] < MEMO_S:
         return hit[1]
