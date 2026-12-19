@@ -16,6 +16,7 @@
     "tests/test_s15_all_lines_price.py",
     "tests/test_budgets.py",
     "tests/test_build.py",
+    "tests/test_app_install.py",
     "tests/test_build_outputs_land.py",
     "tests/test_js_syntax.py",
     "tests/test_js_harness.py",

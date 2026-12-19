@@ -597,7 +597,7 @@ def document_head():
         '<meta name="viewport" content="width=device-width, initial-scale=1">',
         '<meta name="description" content="Team Watch - roster console for two fantasy football teams.">',
         f'<link rel="icon" type="image/svg+xml" href="{favicon}">',
-        '<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">',
+        '<link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Team Watch">',
         f'<meta name="theme-color" content="{void}">',
         f"<style>html{{background:{void};color-scheme:dark}}body{{margin:0}}"
         "img{max-width:100%}[hidden]{display:none!important}</style>",

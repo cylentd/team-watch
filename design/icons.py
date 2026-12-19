@@ -48,11 +48,20 @@ def tokens():
     return ":root{" + "".join(m.group(0) for m in re.finditer(r"--[\w-]+\s*:[^;{}]+;", text)) + "}"
 
 
-def page():
+# Pixel sizes of the smug-app pose: iOS home screen (180), Android install prompt (192, 512).
+# Each is rendered at its own size, so none is an upscaled copy of another.
+APP_ICONS = (
+    (180, "apple-touch-icon.png"),  # magic-ok: iOS home-screen icon size
+    (192, "icon-192.png"),  # magic-ok: Android install minimum (manifest)
+    (512, "icon-512.png"),  # magic-ok: Android install maximum (manifest)
+)
+
+
+def page(size=180):  # magic-ok: default icon size, the iOS home-screen size
     css = tokens() + (SRC / "css" / "component" / "blip.css").read_text(encoding="utf-8")
     js = "".join((SRC / "js" / "lib" / f).read_text(encoding="utf-8") for f in ("escape.js", "blip.js"))
     return (f"<!doctype html><style>{css}html,body{{margin:0;background:transparent}}"
-            f"#host svg{{display:block;width:180px;height:180px}}</style>"
+            f"#host svg{{display:block;width:{size}px;height:{size}px}}</style>"
             f'<div id="host"></div><script>{js}</script>')
 
 
@@ -65,10 +74,13 @@ def main():
         p.set_content(page())
         svg = p.evaluate(FLATTEN, "smug-16")
         (OUT / "favicon.svg").write_text(svg + "\n", encoding="utf-8", newline="\n")
-        p.evaluate("pose => { document.getElementById('host').innerHTML = blipSVG('', pose); }", "smug-app")
-        p.locator("#host svg").screenshot(path=str(OUT / "apple-touch-icon.png"))
+        for size, name in APP_ICONS:
+            p.set_viewport_size({"width": size, "height": size})
+            p.set_content(page(size))
+            p.evaluate("pose => { document.getElementById('host').innerHTML = blipSVG('', pose); }", "smug-app")
+            p.locator("#host svg").screenshot(path=str(OUT / name))
         b.close()
-    print(f"wrote {OUT / 'favicon.svg'} ({len(svg)} bytes) and {OUT / 'apple-touch-icon.png'}")
+    print(f"wrote {OUT / 'favicon.svg'} ({len(svg)} bytes) and {', '.join(n for _, n in APP_ICONS)}")
 
 
 if __name__ == "__main__":
