@@ -18,6 +18,7 @@ in their own browser, where espn.com already keeps the same two values readable 
 """
 
 import base64
+import hashlib
 import json
 import os
 import re
@@ -117,8 +118,16 @@ def league_card(body, entry):
             "roster": roster_rows(body, entry["tid"])}
 
 
+def memo_key(entry):
+    """A public league is shared by everyone; a private one only by the same cookies (hashed, never kept raw)."""
+    s2, swid = entry.get("s2"), entry.get("swid")
+    if not s2:
+        return (entry["lid"], None)
+    return (entry["lid"], hashlib.sha256(f"{swid}\0{s2}".encode()).hexdigest())
+
+
 def read_league(entry):
-    key = (entry["lid"], bool(entry.get("s2")))
+    key = memo_key(entry)
     hit = _memo.get(key)
     if hit and time.time() - hit[0] < MEMO_S:
         return hit[1]

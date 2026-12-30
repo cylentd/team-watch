@@ -14,7 +14,7 @@ Tick an item in the commit that finishes it. Newest at the top of each section. 
 - [ ] (suggested) **Desktop Preview: a gap above Players** in the game dossier. It was there before the defense form (designer, 2026-11-14). Size: small.
 - [ ] (suggested) **An after-land failure went unreported by the agent (2026-11-14).** The Ranks land 4a4442f3 broke `test_range_view.py`. postland caught it and pinged Discord, but the session called the land done without reading the log. Make `land.ps1`'s final line say to check the postland log, or have the next land refuse while the last postland on main is red. Size: small.
 
-- [ ] **Private ESPN league served to the wrong visitor (SECURITY).** `api/league.py` `read_league` memoizes on `(lid, bool(s2))`, so for 60 s (`MEMO_S`) anyone who sends any non-empty `espn_s2` for that league id gets the owner's cached body (rosters, teams). Key on the credentials themselves (a hash of s2+swid), or skip the memo for private leagues. Test-first: two calls, different s2, the second must hit ESPN. Checked by reading the code 2026-11-10. Size: small. (implicit state machines audit, 2026-11-10)
+- [x] DONE 2026-12-30 on branch `backlog/2026-12-30-league-memo-credentials` (not landed; commit hash pending David's land): `read_league` now keys its memo on a hash of swid+s2, pinned by `tests/test_league_memo.py`. **Private ESPN league served to the wrong visitor (SECURITY).** `api/league.py` `read_league` memoizes on `(lid, bool(s2))`, so for 60 s (`MEMO_S`) anyone who sends any non-empty `espn_s2` for that league id gets the owner's cached body (rosters, teams). Key on the credentials themselves (a hash of s2+swid), or skip the memo for private leagues. Test-first: two calls, different s2, the second must hit ESPN. Checked by reading the code 2026-11-10. Size: small. (implicit state machines audit, 2026-11-10)
 - [ ] **Implicit state machines: bugs found (audit 2026-11-10, read-only, nothing fixed).** Three read-only subagents swept the JS, Python and PowerShell. (a) and (b) were checked by reading the code; the rest are agent reports, not reproduced. Fix test-first, one per commit.
   - (a) `surface/chat/chat.js` `chatSend`: a network throw sets `CHAT_ERR`, which skips `CHAT_LOG.pop()`, so the next send posts two user turns in a row.
   - (b) `surface/finder/tpage.js` `tpLoad`: no `TB_ERR` guard (the finder's `tfLoad` has one), so offline it loops fetch, render, refetch, with flicker.
@@ -63,7 +63,7 @@ Tick an item in the commit that finishes it. Newest at the top of each section. 
 - [ ] STALE (date passed; needs a browser on the live site) Sun 2026-10-11: the Live TD reel matches the day's real touchdowns.
 - [ ] STALE (date passed; needs the live site) Mon 2026-10-12, ~9:15 PM PT: the whole page turns to week 6 after the last final (One page week).
 - [ ] STALE? (date passed; a trial scorer, out of bounds for cloud sessions) On/after 2026-10-21: run the season scorecard trials once (`python -m model.season.season_scorecard --trials` in ff-jarvis) and record them in METHODOLOGY 12.60. Rerun the week-3 recap first: it lacks PHI @ CHI.
-- [ ] 2026-11-11: review Start/Sit v3's record.
+- [ ] STALE? (date passed 2026-11-11, checked 2026-12-30; status unknown, the record lives in ff-jarvis data this session cannot read) 2026-11-11: review Start/Sit v3's record.
 
 ## Needs an iPhone
 
@@ -85,7 +85,7 @@ Nice to have, behind the four VISION focus areas (David, 2026-10-08).
 
 Open lines carried out of the retired memory notes. "Status unknown" means the note is the only record and nobody has re-checked it since its date.
 
-- [ ] **Re-check the after-land (postland) failures.** Due 2026-10-21, overdue. `scripts/postland.py` posts failures to Discord; look at the log and fix or file each.
+- [ ] STALE? (due 2026-10-21, overdue; needs the PC's postland log) **Re-check the after-land (postland) failures.** `scripts/postland.py` posts failures to Discord; look at the log and fix or file each.
 - [ ] **Game simulator for props.** Plan: `~/.claude/plans/game-sim.md` (read it before sizing). Scoring dates live in ff-jarvis TODO.
 - [ ] **Draft tendencies for draft help.** Raise when 2027 draft prep starts (~Aug 2027). Inputs exist: Yahoo `/<year>/f1/<id>/draftresults` (2019-2025 by cookie, 2018 via David's Chrome console), managers joined by ff-jarvis `data/yahoo_league_owners.json`, ESPN past drafts via leagueHistory `mDraftDetail` (~12 requests). ESPN owner continuity unverified.
 - [ ] **Trades: numbers or words for margins.** David never picked; numbers ship, words only on the top 3 recommended.
